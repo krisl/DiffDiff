@@ -2,6 +2,16 @@ function! s:getText(lineno)
    return matchstr(getline(a:lineno), '^[<|=>]\{7}\($\| \)\zs.*$')
 endfunction
 
+function! diffdiff#DiffDiffAuto()
+  let head_line = search('^<\{7}', 'bcnW')
+  let end_line = search('^>\{7}', 'cnW')
+  if head_line == 0 || end_line == 0
+    echohl ErrorMsg | echo "No conflict markers found around cursor" | echohl None
+    return
+  endif
+  execute head_line . ',' . end_line . 'call diffdiff#DiffDiff()'
+endfunction
+
 function! diffdiff#DiffDiff() range
   let diff = getline(a:firstline, a:lastline)
   let head_mark = match(diff, '^<\{7}<\@!')
